@@ -11,7 +11,7 @@ const router = Router();
 router.use(auth);
 
 const storage = multer.diskStorage({
-  destination: "uploads/",
+  destination: process.env.VERCEL ? "/tmp" : "uploads/",
   filename: (req, file, cb) => {
     cb(null, randomUUID() + path.extname(file.originalname).toLowerCase());
   }
