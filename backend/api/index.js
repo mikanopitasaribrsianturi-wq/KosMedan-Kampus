@@ -1,2 +1,2 @@
-New-Item -ItemType Directory -Force backend\api
-notepad backend\api\index.js
+import app from "../src/server.js";
+export default app;
