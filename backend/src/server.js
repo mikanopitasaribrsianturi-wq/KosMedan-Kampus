@@ -19,70 +19,48 @@ const app = express();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// ===============================
-// CORS CONFIGURATION
-// ===============================
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://localhost:5174",
-  "https://kosmedan-kampus-mika.vercel.app"
-];
+app.use(
+  helmet({
+    crossOriginResourcePolicy: {
+      policy: "cross-origin",
+    },
+  })
+);
 
-app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error("Akses dari domain ini tidak diizinkan."));
-    }
-  },
-  credentials: true
-}));
-
-// ===============================
-// SECURITY
-// ===============================
-app.use(helmet({
-  crossOriginResourcePolicy: {
-    policy: "cross-origin"
-  }
-}));
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "http://localhost:5174",
+      "https://kosmedan-kampus-mika.vercel.app",
+    ],
+    credentials: true,
+  })
+);
 
 app.use(express.json({ limit: "2mb" }));
 app.use(morgan("dev"));
 
-// ===============================
-// UPLOADS
-// ===============================
 app.use(
   "/uploads",
   express.static(path.join(__dirname, "../uploads"))
 );
 
-// ===============================
-// RATE LIMIT
-// ===============================
 app.use(
   "/api",
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 300
+    max: 300,
   })
 );
 
-// ===============================
-// HEALTH CHECK
-// ===============================
 app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
-    app: "KosMedan Kampus API"
+    app: "KosMedan Kampus API",
   });
 });
 
-// ===============================
-// API ROUTES
-// ===============================
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
@@ -90,22 +68,20 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/reviews", reviewRoutes);
 
-// ===============================
-// ERROR HANDLER
-// ===============================
 app.use((err, req, res, next) => {
   console.error(err);
 
   res.status(err.status || 500).json({
-    message: err.message || "Terjadi kesalahan server."
+    message: err.message || "Terjadi kesalahan server.",
   });
 });
 
-// ===============================
-// START SERVER
-// ===============================
 const port = process.env.PORT || 4000;
 
-app.listen(port, () => {
-  console.log(`KosMedan Kampus API berjalan pada port ${port}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`API berjalan di port ${port}`);
+  });
+}
+
+export default app;
